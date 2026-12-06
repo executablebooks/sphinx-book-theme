@@ -72,6 +72,7 @@ def add_header_buttons(app, pagename, templatename, context, doctree):
                     "icon": "fas fa-code",
                     "tooltip": translation("Download notebook file"),
                     "label": "download-notebook-button",
+                    "download": True,
                 }
             )
 
@@ -84,6 +85,7 @@ def add_header_buttons(app, pagename, templatename, context, doctree):
                 "tooltip": translation("Download source file"),
                 "icon": "fas fa-file",
                 "label": "download-source-button",
+                "download": True,
             }
         )
         download_buttons.append(

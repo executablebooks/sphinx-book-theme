@@ -443,6 +443,28 @@ def test_header_download_button_off(sphinx_build_factory):
     assert len(download_btns) == 0
 
 
+def test_header_download_buttons_download_attribute(sphinx_build_factory):
+    """Download links should save the file rather than display it in the browser.
+
+    See https://github.com/executablebooks/sphinx-book-theme/issues/918
+    """
+    sphinx_build = sphinx_build_factory("base").build(assert_pass=True)
+    # A MyST markdown notebook gets both a notebook and a source download link
+    tree = sphinx_build.html_tree("section1", "ntbkmd.html")
+    for label in ["download-notebook-button", "download-source-button"]:
+        links = tree.select(f"a.btn-{label}")
+        assert len(links) == 1
+        assert links[0].has_attr("download")
+    # Other link buttons (e.g. repository and launch buttons) are not downloads
+    other_links = [
+        link
+        for link in tree.select(".article-header-buttons a.btn")
+        if not any(c.startswith("btn-download-") for c in link["class"])
+    ]
+    assert len(other_links) > 0
+    assert not any(link.has_attr("download") for link in other_links)
+
+
 def test_header_fullscreen_button_off(sphinx_build_factory, file_regression):
     confoverrides = {
         "html_theme_options.use_fullscreen_button": False,
