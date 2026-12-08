@@ -39,7 +39,7 @@ module.exports = {
             // Loads a SASS/SCSS file and compiles it to CSS
             loader: "sass-loader",
             options: {
-              sassOptions: { outputStyle: "expanded" },
+              sassOptions: { outputStyle: "expanded", charset: false },
             },
           },
         ],
