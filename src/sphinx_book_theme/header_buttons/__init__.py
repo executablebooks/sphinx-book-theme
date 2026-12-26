@@ -1,5 +1,7 @@
 """Generate metadata for header buttons."""
 
+from urllib.parse import urlsplit
+
 from sphinx.errors import SphinxError
 from sphinx.locale import get_translation
 from pydata_sphinx_theme.utils import config_provided_by_user, get_theme_options_dict
@@ -29,7 +31,7 @@ def as_bool(var):
 
 def get_repo_parts(context):
     """Return the parts of the source repository."""
-    for provider in ["github", "bitbucket", "gitlab"]:
+    for provider in ["github", "bitbucket", "gitlab", "forgejo"]:
         if f"{provider.lower()}_url" in context:
             provider_url = context[f"{provider.lower()}_url"]
             source_user = context[f"{provider.lower()}_user"]
@@ -166,6 +168,8 @@ def update_context_with_repository_info(app):
     }
 
     # If no provider is given, try to infer one from the repo url
+    if provider == "" and urlsplit(provider_url).hostname == "codeberg.org":
+        provider = "forgejo"
     if provider == "":
         for iprov in default_provider_urls.keys():
             if iprov in provider_url.lower():
@@ -188,3 +192,13 @@ def update_context_with_repository_info(app):
         "doc_path": relpath,
     }
     context.update(repository_information)
+
+    # PyData's edit URL helper supports custom providers via a Jinja template.
+    if provider == "forgejo":
+        context.setdefault("edit_page_provider_name", "Forgejo")
+        context.setdefault(
+            "edit_page_url_template",
+            "{{ forgejo_url }}/{{ forgejo_user }}/{{ forgejo_repo }}"
+            "/_edit/{{ forgejo_version|urlencode }}/{{ doc_path|urlencode }}"
+            "{{ file_name|urlencode }}",
+        )

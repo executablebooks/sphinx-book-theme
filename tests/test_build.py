@@ -280,6 +280,46 @@ def test_source_button_url(sphinx_build_factory, file_regression, provider, repo
     )
 
 
+@pytest.mark.parametrize(
+    "provider, repo",
+    [
+        ("", "https://codeberg.org/example/book"),
+        ("forgejo", "https://example.org/git/team/book"),
+    ],
+)
+def test_forgejo_buttons(sphinx_build_factory, provider, repo):
+    """Recognize Codeberg and support an explicit, self-hosted Forgejo."""
+    options = {
+        "repository_url": repo,
+        "repository_branch": "release/next",
+        "path_to_docs": "docs",
+        "use_repository_button": True,
+        "use_source_button": True,
+        "use_edit_page_button": True,
+        "use_issues_button": True,
+    }
+    if provider:
+        options["repository_provider"] = provider
+    build = sphinx_build_factory(
+        "base", confoverrides={"html_theme_options": options}
+    ).build()
+    page = build.html_tree("section1", "ntbk.html")
+    buttons = page.select_one(".dropdown-source-buttons")
+    assert buttons.select_one("button .fa-forgejo")
+    assert buttons.select_one(".btn-source-repository-button")["href"] == repo
+    path = "release/next/docs/section1/ntbk.ipynb"
+    assert buttons.select_one(".btn-source-file-button")["href"] == (
+        f"{repo}/src/branch/{path}?display=source"
+    )
+    assert (
+        buttons.select_one(".btn-source-edit-button")["href"] == f"{repo}/_edit/{path}"
+    )
+    assert buttons.select_one(".btn-source-issues-button")["href"] == (
+        f"{repo}/issues/new?title=Issue%20on%20page%20%2Fsection1/ntbk.html"
+        "&body=Your%20issue%20content%20here."
+    )
+
+
 def test_header_launchbtns(sphinx_build_factory, file_regression):
     """Test launch buttons."""
     sphinx_build = sphinx_build_factory("base").build(assert_pass=True)

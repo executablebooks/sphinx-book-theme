@@ -58,6 +58,9 @@ def add_source_buttons(app, pagename, templatename, context, doctree):
                 source_url = edit_url.replace("/edit/", "/blob/") + "?plain=1"
             elif provider.lower() == "bitbucket":
                 source_url = edit_url.replace("?mode=edit", "")
+            elif provider.lower() == "forgejo":
+                source_url = edit_url.replace("/_edit/", "/src/branch/", 1)
+                source_url += "?display=source"
 
             repo_buttons.append(
                 {
@@ -86,8 +89,8 @@ def add_source_buttons(app, pagename, templatename, context, doctree):
 
         if opts.get("use_issues_button"):
             repo_url, provider = get_repo_url(context)
-            if provider in ("github", "gitlab"):
-                if provider == "github":
+            if provider in ("github", "gitlab", "forgejo"):
+                if provider in ("github", "forgejo"):
                     url = f"{repo_url}/issues/new?title=Issue%20on%20page%20%2F{context['pagename']}.html&body=Your%20issue%20content%20here."  # noqa: E501
                 elif provider == "gitlab":
                     url = f"{repo_url}/-/issues/new?issue[title]=Issue%20on%20page%20%2F{context['pagename']}.html&issue[description]=Your%20issue%20content%20here."  # noqa: E501
