@@ -200,8 +200,11 @@ function addBlurToButtons() {
     if (button) {
       button.addEventListener(
         "click",
-        () => {
-          button.blur();
+        (event) => {
+          // Keyboard activation has no click count. Keep focus on the control.
+          if (event.detail > 0) {
+            button.blur();
+          }
         },
         true,
       );
