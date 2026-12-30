@@ -221,13 +221,20 @@ function fixSidebarToggle() {
 
   // Fix primary sidebar toggle
   if (primaryToggle && primarySidebar && primaryDialog) {
+    const wideScreen = window.matchMedia("(min-width: 992px)");
+    // Unlike PST, this theme keeps the toggle visible on desktop, so PST's
+    // resize observer cannot tell when to return the drawer to the sidebar.
+    wideScreen.addEventListener("change", (event) => {
+      if (event.matches && primaryDialog.open) {
+        primaryDialog.close();
+      }
+    });
+
     // Intercept clicks on the toggle button BEFORE pydata-sphinx-theme's handler
     primaryToggle.addEventListener(
       "click",
       (event) => {
-        const isWideScreen = window.matchMedia("(min-width: 992px)").matches;
-
-        if (isWideScreen) {
+        if (wideScreen.matches) {
           // On wide screens, prevent the dialog from opening and toggle sidebar visibility instead
           event.preventDefault();
           event.stopImmediatePropagation();
