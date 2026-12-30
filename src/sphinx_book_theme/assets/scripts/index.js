@@ -188,7 +188,6 @@ window.toggleFullScreen = toggleFullScreen;
 function addBlurToButtons() {
   // List of button selectors that should blur on click to dismiss tooltips
   const buttonSelectors = [
-    ".theme-switch-button",
     ".search-button",
     ".primary-toggle",
     ".secondary-toggle",
